@@ -166,7 +166,7 @@ tr:hover td{background:var(--input)}
 <body>
 
 <!-- ══════════ LOGIN ══════════ -->
-<div id="loginScreen">
+<div id="loginScreen" style="display:none">
   <div class="login-card">
     <div class="login-logo"><i class="fas fa-shield-halved"></i></div>
     <div class="login-title">Admin Panel</div>
@@ -269,7 +269,6 @@ const PIN_DOMAIN = '@pinlogin.local';
 const pinToPassword = (u,pin)=>`Pin-${pin}-${u.toLowerCase()}-Lock9`;
 
 /* ═══════════════ STATE ═══════════════ */
-let ME = null;               // admin user
 let currentPage = 'dashboard';
 let cache = {};              // misc caches
 let unsub = [];              // active listeners to clean on page change
@@ -289,73 +288,8 @@ function toast(msg,type='info'){
   clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),3000);
 }
 
-/* ═══════════════ LOGIN (PIN) ═══════════════ */
-const pinBoxes=[...document.querySelectorAll('.pin-box')];
-pinBoxes.forEach((b,i)=>{
-  b.addEventListener('input',()=>{ b.value=b.value.replace(/[^0-9]/g,'').slice(0,1); if(b.value&&i<3) pinBoxes[i+1].focus(); });
-  b.addEventListener('keydown',e=>{ if(e.key==='Backspace'&&!b.value&&i>0) pinBoxes[i-1].focus(); });
-  b.addEventListener('paste',e=>{ e.preventDefault(); const p=(e.clipboardData||window.clipboardData).getData('text').replace(/[^0-9]/g,'').slice(0,4); p.split('').forEach((d,k)=>{ if(pinBoxes[k]) pinBoxes[k].value=d; }); pinBoxes[Math.min(p.length,3)].focus(); });
-});
-const getPin=()=>pinBoxes.map(b=>b.value).join('');
-
-$('loginBtn').addEventListener('click', doLogin);
-$('loginUser').addEventListener('keydown',e=>{ if(e.key==='Enter') pinBoxes[0].focus(); });
-pinBoxes.forEach(b=>b.addEventListener('keydown',e=>{ if(e.key==='Enter') doLogin(); }));
-
-async function doLogin(){
-  const u=$('loginUser').value.trim().toLowerCase();
-  const pin=getPin();
-  const msg=$('loginMsg');
-  if(!u){ msg.textContent='Enter admin username'; return; }
-  if(pin.length<4){ msg.textContent='Enter 4-digit PIN'; return; }
-  msg.textContent='Signing in…';
-  $('loginBtn').disabled=true;
-  try{
-    await signInWithEmailAndPassword(auth, u+PIN_DOMAIN, pinToPassword(u,pin));
-    // onAuthStateChanged will handle admin check
-  }catch(e){
-    msg.textContent = e.code==='auth/user-not-found' ? 'No admin account with this username.'
-      : (e.code==='auth/wrong-password'||e.code==='auth/invalid-credential') ? 'Incorrect PIN.'
-      : e.message.replace('Firebase: ','');
-    $('loginBtn').disabled=false;
-  }
-}
-
-$('googleLoginBtn').addEventListener('click', async()=>{
-  const msg=$('loginMsg'); msg.textContent='Opening Google…';
-  try{ await signInWithPopup(auth, new GoogleAuthProvider()); }
-  catch(e){ msg.textContent='Google login failed. Try again.'; }
-});
-
-/* ═══════════════ AUTH STATE + ADMIN GATE ═══════════════ */
-onAuthStateChanged(auth, async (user)=>{
-  if(!user){ showLogin(); return; }
-  // First-login bootstrap: if meta/admins is empty, claim owner atomically.
-  try{
-    const adminsRef = ref(db,'meta/admins');
-    const snap = await get(adminsRef);
-    if(!snap.exists() || snap.size===0){
-      const res = await runTransaction(adminsRef,(cur)=>{
-        if(cur && Object.keys(cur).length>0) return cur; // someone claimed first
-        return { ...cur, [user.uid]: true };
-      });
-      if(res.committed) toast('👑 You are now the owner admin!','success');
-    }
-  }catch(e){ /* rules may block — handled by admin check below */ }
-
-  const isAdmin = (await get(ref(db,`meta/admins/${user.uid}`)).catch(()=>null))?.val()===true;
-  if(!isAdmin){
-    await signOut(auth).catch(()=>{});
-    $('loginMsg').textContent='This account is not an admin. Contact the owner.';
-    toast('Access denied — not an admin','error');
-    showLogin();
-    return;
-  }
-  ME=user;
-  enterApp();
-});
-
-function showLogin(){ $('loginScreen').style.display='flex'; $('adminApp').style.display='none'; }
+/* ═══════════════ NO LOGIN — direct Firebase access ═══════════════ */
+const ME = { uid: 'admin-panel', displayName: 'Admin', email: 'admin@panel' };
 function enterApp(){
   $('loginScreen').style.display='none'; $('adminApp').style.display='block';
   // brand name
@@ -363,7 +297,7 @@ function enterApp(){
   navigate('dashboard');
 }
 
-$('logoutBtn').addEventListener('click', async()=>{ await signOut(auth); ME=null; cache={}; pinBoxes.forEach(b=>b.value=''); $('loginUser').value=''; });
+$('logoutBtn').addEventListener('click', ()=>{ location.reload(); });
 $('themeBtn').addEventListener('click',()=>{ document.body.classList.toggle('dark'); $('themeBtn').innerHTML=document.body.classList.contains('dark')?'<i class="fas fa-sun"></i>':'<i class="fas fa-moon"></i>'; });
 $('refreshBtn').addEventListener('click',()=>{ navigate(currentPage,true); toast('Refreshed'); });
 
@@ -1142,8 +1076,8 @@ window.unban = async (uid,svc)=>{
 window.navigate = navigate;
 window.closeModal = closeModal;
 
-/* initial paint guard */
-showLogin();
+/* initial paint — go straight into the panel (no login) */
+enterApp();
 </script>
 </body>
 </html>

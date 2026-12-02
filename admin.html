@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel — Wholesale Provider</title>
+<link rel="icon" type="image/jpeg" href="https://i.ibb.co/F46TgHLt/IMG-20251101-010328-873.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{
+  --bg:#f1f5f9; --card:#ffffff; --solid:#ffffff; --text:#0f172a; --muted:#64748b;
+  --accent:#2563eb; --accent2:#1e3a8a; --pink:#e11d48; --green:#10b981; --amber:#f59e0b; --red:#ef4444;
+  --border:#e2e8f0; --input:#f8fafc; --shadow:0 4px 6px -1px rgba(0,0,0,.05),0 2px 4px -2px rgba(0,0,0,.05);
+  --radius:14px;
+}
+body.dark{
+  --bg:#0f172a; --card:#1e293b; --solid:#1e293b; --text:#f8fafc; --muted:#94a3b8;
+  --accent:#3b82f6; --accent2:#2563eb; --border:#334155; --input:#0f172a;
+  --shadow:0 10px 15px -3px rgba(0,0,0,.3),0 4px 6px -4px rgba(0,0,0,.2);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+a{color:var(--accent);text-decoration:none}
+.hidden{display:none!important}
+
+/* ── LOGIN ── */
+#loginScreen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;
+  background:radial-gradient(circle at 20% 10%,rgba(37,99,235,.12),transparent 40%),radial-gradient(circle at 90% 90%,rgba(30,58,138,.12),transparent 40%),var(--bg);z-index:5000}
+.login-card{background:var(--card);border:1px solid var(--border);border-radius:22px;padding:34px 28px;width:100%;max-width:380px;box-shadow:0 20px 60px rgba(0,0,0,.18)}
+.login-logo{width:64px;height:64px;border-radius:16px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;margin:0 auto 16px;color:#fff;font-size:26px}
+.login-title{text-align:center;font-size:22px;font-weight:800;letter-spacing:-.5px}
+.login-sub{text-align:center;font-size:12.5px;color:var(--muted);margin:6px 0 24px;line-height:1.5}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:7px}
+.field input{width:100%;padding:13px 15px;background:var(--input);border:1.5px solid var(--border);border-radius:10px;color:var(--text);font-size:14px;font-family:inherit;outline:none;transition:.2s}
+.field input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+.pin-row{display:flex;gap:9px;justify-content:center}
+.pin-box{width:50px;height:56px;text-align:center;font-size:22px;font-weight:700;border-radius:10px;border:1.5px solid var(--border);background:var(--input);color:var(--text);outline:none;transition:.2s}
+.pin-box:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+.btn{width:100%;padding:13px;background:var(--accent);border:none;border-radius:10px;color:#fff;font-weight:700;font-size:14px;cursor:pointer;transition:.2s;display:flex;align-items:center;justify-content:center;gap:8px;font-family:inherit}
+.btn:hover{background:var(--accent2)}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+.btn-ghost{background:var(--input);color:var(--text);border:1.5px solid var(--border)}
+.btn-ghost:hover{background:var(--border)}
+.btn-green{background:var(--green)}.btn-green:hover{background:#059669}
+.btn-red{background:var(--red)}.btn-red:hover{background:#dc2626}
+.btn-amber{background:var(--amber)}.btn-amber:hover{background:#d97706}
+.login-msg{font-size:12.5px;text-align:center;margin:10px 0;min-height:18px;font-weight:600}
+.login-divider{display:flex;align-items:center;gap:10px;margin:18px 0;color:var(--muted);font-size:12px}
+.login-divider::before,.login-divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.google-btn{background:var(--card);color:var(--text);border:1.5px solid var(--border)}
+.google-btn:hover{background:var(--input)}
+
+/* ── APP LAYOUT ── */
+#adminApp{display:none;min-height:100vh}
+.topbar{position:sticky;top:0;z-index:100;background:var(--card);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;padding:12px 18px}
+.topbar .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px;letter-spacing:-.3px}
+.topbar .brand i{color:var(--accent)}
+.topbar .spacer{flex:1}
+.icon-btn{width:38px;height:38px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--muted);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.2s}
+.icon-btn:hover{color:var(--accent);border-color:var(--accent)}
+.layout{display:flex;min-height:calc(100vh - 63px)}
+.sidebar{width:230px;flex-shrink:0;background:var(--card);border-right:1px solid var(--border);padding:14px 10px;overflow-y:auto}
+.nav-link{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:10px;color:var(--muted);font-weight:600;font-size:13.5px;cursor:pointer;transition:.15s;margin-bottom:2px}
+.nav-link i{width:18px;text-align:center;font-size:15px}
+.nav-link:hover{background:var(--input);color:var(--text)}
+.nav-link.active{background:rgba(37,99,235,.1);color:var(--accent)}
+.nav-link .pill{margin-left:auto;background:var(--red);color:#fff;font-size:10px;font-weight:800;padding:1px 7px;border-radius:10px}
+.main{flex:1;padding:22px 26px;overflow-x:hidden;min-width:0}
+.page-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.page-title{font-size:21px;font-weight:800;letter-spacing:-.5px}
+.page-sub{font-size:12.5px;color:var(--muted);margin-top:3px}
+
+/* ── CARDS / GRID ── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);margin-bottom:18px}
+.card-title{font-size:14px;font-weight:800;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.card-title i{color:var(--accent)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;margin-bottom:20px}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.stat .ico{position:absolute;right:14px;top:14px;width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:17px}
+.stat .lbl{font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.stat .val{font-size:27px;font-weight:900;letter-spacing:-1px;margin-top:6px}
+.stat .sub{font-size:11px;color:var(--muted);margin-top:4px;font-weight:500}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:820px){.grid2,.grid3{grid-template-columns:1fr}.sidebar{position:fixed;left:0;top:63px;bottom:0;transform:translateX(-100%);transition:.25s;z-index:90;box-shadow:10px 0 30px rgba(0,0,0,.15)}.sidebar.open{transform:translateX(0)}.main{padding:16px}.menu-btn{display:flex!important}}
+@media(min-width:821px){.menu-btn{display:none!important}}
+
+/* ── TABLE ── */
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
+th{background:var(--input);text-align:left;padding:11px 13px;font-weight:700;color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap}
+td{padding:11px 13px;border-top:1px solid var(--border);vertical-align:middle}
+tr:hover td{background:var(--input)}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;white-space:nowrap}
+.b-pending{background:rgba(245,158,11,.12);color:var(--amber)}
+.b-progress{background:rgba(59,130,246,.12);color:#3b82f6}
+.b-completed{background:rgba(16,185,129,.12);color:var(--green)}
+.b-rejected{background:rgba(239,68,68,.12);color:var(--red)}
+.b-grey{background:var(--input);color:var(--muted)}
+.row-actions{display:flex;gap:6px;flex-wrap:wrap}
+.mini{padding:6px 10px;border-radius:8px;font-size:11.5px;font-weight:700;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:.15s}
+.mini:hover{border-color:var(--accent);color:var(--accent)}
+.mini.green{color:var(--green);border-color:rgba(16,185,129,.4)}.mini.green:hover{background:rgba(16,185,129,.08)}
+.mini.red{color:var(--red);border-color:rgba(239,68,68,.4)}.mini.red:hover{background:rgba(239,68,68,.08)}
+.mini.blue{color:var(--accent);border-color:rgba(37,99,235,.4)}.mini.blue:hover{background:rgba(37,99,235,.08)}
+
+/* ── TOOLBAR ── */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+.toolbar input,.toolbar select{padding:10px 13px;border-radius:9px;border:1.5px solid var(--border);background:var(--card);color:var(--text);font-size:13px;font-family:inherit;outline:none}
+.toolbar input:focus,.toolbar select:focus{border-color:var(--accent)}
+.toolbar input{flex:1;min-width:160px}
+.empty{text-align:center;padding:44px 20px;color:var(--muted)}
+.empty i{font-size:40px;opacity:.4;margin-bottom:12px;display:block}
+.spinner{width:34px;height:34px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;margin:30px auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast{position:fixed;top:18px;left:50%;transform:translate(-50%,-160%);background:var(--text);color:var(--card);padding:13px 22px;border-radius:11px;font-weight:600;font-size:13.5px;z-index:6000;transition:transform .4s cubic-bezier(.68,-.55,.27,1.55);box-shadow:0 10px 25px rgba(0,0,0,.2);display:flex;align-items:center;gap:8px;max-width:90%}
+.toast.show{transform:translate(-50%,0)}
+.toast.success{background:var(--green)}.toast.error{background:var(--red)}.toast.warn{background:var(--amber)}
+
+/* ── MODAL ── */
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.6);backdrop-filter:blur(4px);z-index:5500;display:none;align-items:center;justify-content:center;padding:16px}
+.modal.active{display:flex}
+.modal-card{background:var(--card);border:1px solid var(--border);border-radius:20px;width:100%;max-width:560px;max-height:92vh;overflow-y:auto;box-shadow:0 24px 64px rgba(0,0,0,.3)}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--card);z-index:2}
+.modal-head h3{font-size:16px;font-weight:800}
+.modal-body{padding:20px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-grid .full{grid-column:1/-1}
+@media(max-width:560px){.form-grid{grid-template-columns:1fr}}
+.form-field label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.form-field input,.form-field select,.form-field textarea{width:100%;padding:11px 13px;border-radius:9px;border:1.5px solid var(--border);background:var(--input);color:var(--text);font-size:13px;font-family:inherit;outline:none}
+.form-field input:focus,.form-field select:focus,.form-field textarea:focus{border-color:var(--accent)}
+.form-field textarea{resize:vertical;min-height:70px}
+.form-field .hint{font-size:11px;color:var(--muted);margin-top:4px}
+.modal-foot{display:flex;gap:10px;padding:16px 20px;border-top:1px solid var(--border);position:sticky;bottom:0;background:var(--card)}
+.modal-foot .btn{flex:1}
+.detail-list{display:flex;flex-direction:column;gap:0}
+.detail-row{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px dashed var(--border);font-size:13px}
+.detail-row .k{color:var(--muted);font-weight:600;flex-shrink:0}
+.detail-row .v{font-weight:700;text-align:right;word-break:break-all}
+.chip{display:inline-block;padding:3px 10px;border-radius:20px;background:var(--input);border:1px solid var(--border);font-size:11px;font-weight:600;margin:2px}
+.msg-bubble{max-width:80%;padding:10px 14px;border-radius:12px;font-size:13.5px;line-height:1.5;margin-bottom:8px}
+.msg-user{background:var(--accent);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.msg-admin{background:var(--input);color:var(--text);border:1px solid var(--border);border-bottom-left-radius:4px}
+.chat-box{display:flex;flex-direction:column;max-height:420px;overflow-y:auto;padding:14px;background:var(--bg);border-radius:12px;margin-bottom:12px}
+.chat-input{display:flex;gap:8px}
+.chat-input input{flex:1;padding:12px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--input);color:var(--text);font-size:13.5px;outline:none;font-family:inherit}
+.chat-user-item{padding:12px;border:1px solid var(--border);border-radius:11px;margin-bottom:8px;cursor:pointer;transition:.15s}
+.chat-user-item:hover{border-color:var(--accent);background:var(--input)}
+.switch{position:relative;display:inline-block;width:46px;height:25px;flex-shrink:0}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;inset:0;background:var(--border);border-radius:20px;cursor:pointer;transition:.2s}
+.slider::before{content:'';position:absolute;width:19px;height:19px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.switch input:checked+.slider{background:var(--green)}
+.switch input:checked+.slider::before{transform:translateX(21px)}
+.flex{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.mt{margin-top:14px}
+.small{font-size:12px;color:var(--muted)}
+.mono{font-family:monospace}
+</style>
+</head>
+<body>
+
+<!-- ══════════ LOGIN ══════════ -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo"><i class="fas fa-shield-halved"></i></div>
+    <div class="login-title">Admin Panel</div>
+    <div class="login-sub">Wholesale Provider · Secure admin access.<br>The <b>first account</b> to log in becomes the owner.</div>
+
+    <div class="field">
+      <label>Admin Username</label>
+      <input type="text" id="loginUser" placeholder="Enter admin username" autocomplete="off" autocapitalize="off" spellcheck="false">
+    </div>
+    <div class="field">
+      <label>4-Digit PIN</label>
+      <div class="pin-row" id="pinRow">
+        <input type="password" class="pin-box" inputmode="numeric" maxlength="1" data-idx="0">
+        <input type="password" class="pin-box" inputmode="numeric" maxlength="1" data-idx="1">
+        <input type="password" class="pin-box" inputmode="numeric" maxlength="1" data-idx="2">
+        <input type="password" class="pin-box" inputmode="numeric" maxlength="1" data-idx="3">
+      </div>
+    </div>
+    <div class="login-msg" id="loginMsg"></div>
+    <button class="btn" id="loginBtn"><i class="fas fa-lock"></i> Login as Admin</button>
+    <div class="login-divider">or</div>
+    <button class="btn google-btn" id="googleLoginBtn">
+      <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.08 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-3.59-13.46-8.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+      Continue with Google
+    </button>
+    <div class="small mt" style="text-align:center;line-height:1.6;">Use the <b>same account</b> you use on the store.<br>Only admins listed in <span class="mono">meta/admins</span> can enter.</div>
+  </div>
+</div>
+
+<!-- ══════════ APP ══════════ -->
+<div id="adminApp">
+  <div class="topbar">
+    <button class="icon-btn menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')"><i class="fas fa-bars"></i></button>
+    <div class="brand"><i class="fas fa-shield-halved"></i> <span id="topBrandName">Admin Panel</span></div>
+    <div class="spacer"></div>
+    <button class="icon-btn" id="themeBtn" title="Theme"><i class="fas fa-moon"></i></button>
+    <button class="icon-btn" id="refreshBtn" title="Refresh"><i class="fas fa-rotate"></i></button>
+    <button class="icon-btn" id="logoutBtn" title="Logout"><i class="fas fa-sign-out-alt"></i></button>
+  </div>
+
+  <div class="layout">
+    <div class="sidebar" id="sidebar">
+      <div class="nav-link active" data-page="dashboard"><i class="fas fa-gauge-high"></i> Dashboard</div>
+      <div class="nav-link" data-page="users"><i class="fas fa-users"></i> Users</div>
+      <div class="nav-link" data-page="orders"><i class="fas fa-receipt"></i> Orders <span class="pill hidden" id="navPendingOrders">0</span></div>
+      <div class="nav-link" data-page="products"><i class="fas fa-box-open"></i> Products</div>
+      <div class="nav-link" data-page="packs"><i class="fas fa-crown"></i> Exclusive Packs</div>
+      <div class="nav-link" data-page="deposits"><i class="fas fa-money-bill-wave"></i> Deposit Requests <span class="pill hidden" id="navDeposits">0</span></div>
+      <div class="nav-link" data-page="giftcodes"><i class="fas fa-gift"></i> Gift Codes</div>
+      <div class="nav-link" data-page="coupons"><i class="fas fa-ticket"></i> Coupons</div>
+      <div class="nav-link" data-page="chats"><i class="fas fa-headset"></i> Support Chats</div>
+      <div class="nav-link" data-page="referral"><i class="fas fa-users-line"></i> Referral</div>
+      <div class="nav-link" data-page="telegram"><i class="fab fa-telegram"></i> Telegram Bot</div>
+      <div class="nav-link" data-page="payments"><i class="fas fa-credit-card"></i> Payments / UPI</div>
+      <div class="nav-link" data-page="crypto"><i class="fas fa-coins"></i> Crypto</div>
+      <div class="nav-link" data-page="announcement"><i class="fas fa-bullhorn"></i> Announcement</div>
+      <div class="nav-link" data-page="brand"><i class="fas fa-store"></i> Brand & Offers</div>
+      <div class="nav-link" data-page="linkrules"><i class="fas fa-link"></i> Link Rules</div>
+      <div class="nav-link" data-page="freebans"><i class="fas fa-user-slash"></i> Free Bans</div>
+    </div>
+
+    <div class="main" id="mainContent">
+      <div class="empty"><div class="spinner"></div><div class="small">Loading…</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal" id="modal">
+  <div class="modal-card">
+    <div class="modal-head"><h3 id="modalTitle">Edit</h3><button class="icon-btn" onclick="closeModal()"><i class="fas fa-times"></i></button></div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot" id="modalFoot"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><i class="fas fa-info-circle"></i><span></span></div>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.22.1/firebase-app.js';
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, GoogleAuthProvider, signInWithPopup } from 'https://www.gstatic.com/firebasejs/9.22.1/firebase-auth.js';
+import { getDatabase, ref, get, set, update, push, remove, onValue, query, orderByChild, equalTo, runTransaction, serverTimestamp } from 'https://www.gstatic.com/firebasejs/9.22.1/firebase-database.js';
+
+/* ═══════════════════════════════════════════════════════════════════
+   CONFIG — same Firebase project as the store (admin.html)
+   ═══════════════════════════════════════════════════════════════════ */
+const firebaseConfig = {
+  apiKey: "AIzaSyDrjP8o8adBYGih_28XrDrCwVpL3WRu9rE",
+  authDomain: "selll-d5149.firebaseapp.com",
+  databaseURL: "https://selll-d5149-default-rtdb.firebaseio.com",
+  projectId: "selll-d5149",
+  storageBucket: "selll-d5149.firebasestorage.app",
+  messagingSenderId: "633734276998",
+  appId: "1:633734276998:web:b486015bd345028a406e07"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
+const PIN_DOMAIN = '@pinlogin.local';
+const pinToPassword = (u,pin)=>`Pin-${pin}-${u.toLowerCase()}-Lock9`;
+
+/* ═══════════════ STATE ═══════════════ */
+let ME = null;               // admin user
+let currentPage = 'dashboard';
+let cache = {};              // misc caches
+let unsub = [];              // active listeners to clean on page change
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = n => '₹'+ (parseFloat(n)||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const num = n => (parseFloat(n)||0).toLocaleString('en-IN');
+const fmtDate = v => { if(!v) return '—'; const d = (typeof v==='object'&&v.seconds)? new Date(v.seconds*1000): new Date(v); return isNaN(d)? '—' : d.toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}); };
+const todayStr = () => new Date().toISOString().slice(0,10);
+
+/* ═══════════════ TOAST ═══════════════ */
+let toastTimer;
+function toast(msg,type='info'){
+  const t=$('toast'); t.querySelector('span').textContent=msg;
+  t.className='toast show '+(type==='info'?'':type);
+  t.querySelector('i').className = type==='success'?'fas fa-check-circle':type==='error'?'fas fa-times-circle':type==='warn'?'fas fa-exclamation-triangle':'fas fa-info-circle';
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+/* ═══════════════ LOGIN (PIN) ═══════════════ */
+const pinBoxes=[...document.querySelectorAll('.pin-box')];
+pinBoxes.forEach((b,i)=>{
+  b.addEventListener('input',()=>{ b.value=b.value.replace(/[^0-9]/g,'').slice(0,1); if(b.value&&i<3) pinBoxes[i+1].focus(); });
+  b.addEventListener('keydown',e=>{ if(e.key==='Backspace'&&!b.value&&i>0) pinBoxes[i-1].focus(); });
+  b.addEventListener('paste',e=>{ e.preventDefault(); const p=(e.clipboardData||window.clipboardData).getData('text').replace(/[^0-9]/g,'').slice(0,4); p.split('').forEach((d,k)=>{ if(pinBoxes[k]) pinBoxes[k].value=d; }); pinBoxes[Math.min(p.length,3)].focus(); });
+});
+const getPin=()=>pinBoxes.map(b=>b.value).join('');
+
+$('loginBtn').addEventListener('click', doLogin);
+$('loginUser').addEventListener('keydown',e=>{ if(e.key==='Enter') pinBoxes[0].focus(); });
+pinBoxes.forEach(b=>b.addEventListener('keydown',e=>{ if(e.key==='Enter') doLogin(); }));
+
+async function doLogin(){
+  const u=$('loginUser').value.trim().toLowerCase();
+  const pin=getPin();
+  const msg=$('loginMsg');
+  if(!u){ msg.textContent='Enter admin username'; return; }
+  if(pin.length<4){ msg.textContent='Enter 4-digit PIN'; return; }
+  msg.textContent='Signing in…';
+  $('loginBtn').disabled=true;
+  try{
+    await signInWithEmailAndPassword(auth, u+PIN_DOMAIN, pinToPassword(u,pin));
+    // onAuthStateChanged will handle admin check
+  }catch(e){
+    msg.textContent = e.code==='auth/user-not-found' ? 'No admin account with this username.'
+      : (e.code==='auth/wrong-password'||e.code==='auth/invalid-credential') ? 'Incorrect PIN.'
+      : e.message.replace('Firebase: ','');
+    $('loginBtn').disabled=false;
+  }
+}
+
+$('googleLoginBtn').addEventListener('click', async()=>{
+  const msg=$('loginMsg'); msg.textContent='Opening Google…';
+  try{ await signInWithPopup(auth, new GoogleAuthProvider()); }
+  catch(e){ msg.textContent='Google login failed. Try again.'; }
+});
+
+/* ═══════════════ AUTH STATE + ADMIN GATE ═══════════════ */
+onAuthStateChanged(auth, async (user)=>{
+  if(!user){ showLogin(); return; }
+  // First-login bootstrap: if meta/admins is empty, claim owner atomically.
+  try{
+    const adminsRef = ref(db,'meta/admins');
+    const snap = await get(adminsRef);
+    if(!snap.exists() || snap.size===0){
+      const res = await runTransaction(adminsRef,(cur)=>{
+        if(cur && Object.keys(cur).length>0) return cur; // someone claimed first
+        return { ...cur, [user.uid]: true };
+      });
+      if(res.committed) toast('👑 You are now the owner admin!','success');
+    }
+  }catch(e){ /* rules may block — handled by admin check below */ }
+
+  const isAdmin = (await get(ref(db,`meta/admins/${user.uid}`)).catch(()=>null))?.val()===true;
+  if(!isAdmin){
+    await signOut(auth).catch(()=>{});
+    $('loginMsg').textContent='This account is not an admin. Contact the owner.';
+    toast('Access denied — not an admin','error');
+    showLogin();
+    return;
+  }
+  ME=user;
+  enterApp();
+});
+
+function showLogin(){ $('loginScreen').style.display='flex'; $('adminApp').style.display='none'; }
+function enterApp(){
+  $('loginScreen').style.display='none'; $('adminApp').style.display='block';
+  // brand name
+  get(ref(db,'meta/brand')).then(s=>{ if(s.exists()&&s.val().name){ $('topBrandName').textContent=s.val().name+' · Admin'; } });
+  navigate('dashboard');
+}
+
+$('logoutBtn').addEventListener('click', async()=>{ await signOut(auth); ME=null; cache={}; pinBoxes.forEach(b=>b.value=''); $('loginUser').value=''; });
+$('themeBtn').addEventListener('click',()=>{ document.body.classList.toggle('dark'); $('themeBtn').innerHTML=document.body.classList.contains('dark')?'<i class="fas fa-sun"></i>':'<i class="fas fa-moon"></i>'; });
+$('refreshBtn').addEventListener('click',()=>{ navigate(currentPage,true); toast('Refreshed'); });
+
+/* ═══════════════ ROUTER ═══════════════ */
+document.querySelectorAll('.nav-link').forEach(n=>n.addEventListener('click',()=>navigate(n.dataset.page)));
+function clearSubs(){ unsub.forEach(u=>{try{u();}catch(_){}}); unsub=[]; }
+function navigate(page,force){
+  clearSubs();
+  currentPage=page;
+  document.querySelectorAll('.nav-link').forEach(n=>n.classList.toggle('active',n.dataset.page===page));
+  if(window.innerWidth<=820) $('sidebar').classList.remove('open');
+  const render = pages[page] || pages.dashboard;
+  render(force);
+}
+
+/* ═══════════════ MODAL HELPERS ═══════════════ */
+function openModal(title,bodyHtml,footHtml){
+  $('modalTitle').textContent=title; $('modalBody').innerHTML=bodyHtml; $('modalFoot').innerHTML=footHtml||'';
+  $('modal').classList.add('active');
+}
+function closeModal(){ $('modal').classList.remove('active'); }
+const cancelBtn = ()=>`<button class="btn btn-ghost" onclick="closeModal()">Cancel</button>`;
+
+/* ═══════════════ GENERIC HELPERS ═══════════════ */
+function listToArr(snap){ const a=[]; if(snap&&snap.exists()) snap.forEach(c=>a.push({id:c.key,...c.val()})); return a; }
+function statusBadge(s){
+  s=(s||'pending').toLowerCase();
+  const map={pending:['b-pending','Pending'],progress:['b-progress','In Progress'],completed:['b-completed','Completed'],rejected:['b-rejected','Rejected']};
+  const c=map[s]||['b-grey',s];
+  return `<span class="badge ${c[0]}">${esc(c[1])}</span>`;
+}
+function loading(){ $('mainContent').innerHTML='<div class="empty"><div class="spinner"></div><div class="small">Loading…</div></div>'; }
+function pageHead(title,sub,actions){ return `<div class="page-head"><div><div class="page-title">${title}</div>${sub?`<div class="page-sub">${sub}</div>`:''}</div><div class="row-actions">${actions||''}</div></div>`; }
+
+/* ═══════════════════════════════════════════════════════════════════
+   PAGES
+   ═══════════════════════════════════════════════════════════════════ */
+const pages = {};
+
+/* ---------- DASHBOARD ---------- */
+pages.dashboard = ()=>{
+  loading();
+  Promise.all([
+    get(ref(db,'users')),
+    get(query(ref(db,'orders'),orderByChild('status'),equalTo('pending'))),
+    get(query(ref(db,'orders'),orderByChild('status'),equalTo('progress'))),
+    get(query(ref(db,'orders'),orderByChild('status'),equalTo('completed'))),
+    get(ref(db,'depositRequests')),
+    get(ref(db,'products')),
+  ]).then(([users,pend,prog,comp,deps,prods])=>{
+    const usersArr=listToArr(users);
+    const ordersPend=listToArr(pend), ordersProg=listToArr(prog), ordersComp=listToArr(comp);
+    let walletTotal=0, refTotal=0;
+    usersArr.forEach(u=>{ walletTotal+=parseFloat(u.profile?.walletBalance||0); refTotal+=parseFloat(u.profile?.referralEarned||0); });
+    let revenue=0; ordersComp.forEach(o=>revenue+=parseFloat(o.finalAmount||0));
+    const depArr=listToArr(deps).filter(d=>(d.status||'pending')==='pending');
+    const prodArr=listToArr(prods);
+
+    $('navPendingOrders').textContent=ordersPend.length; $('navPendingOrders').classList.toggle('hidden',ordersPend.length===0);
+    $('navDeposits').textContent=depArr.length; $('navDeposits').classList.toggle('hidden',depArr.length===0);
+
+    const stat=(lbl,val,ico,color,sub)=>`<div class="stat"><div class="ico" style="background:${color}22;color:${color}"><i class="${ico}"></i></div><div class="lbl">${lbl}</div><div class="val">${val}</div>${sub?`<div class="sub">${sub}</div>`:''}</div>`;
+    $('mainContent').innerHTML = pageHead('Dashboard','Live overview of your store')
+      + `<div class="stat-grid">
+          ${stat('Total Users',num(usersArr.length),'fas fa-users','#2563eb')}
+          ${stat('Total Revenue',money(revenue),'fas fa-sack-dollar','#10b981',ordersComp.length+' completed orders')}
+          ${stat('Wallet Balance',money(walletTotal),'fas fa-wallet','#8b5cf6','across all users')}
+          ${stat('Referral Earned',money(refTotal),'fas fa-gift','#f59e0b')}
+          ${stat('Pending Orders',num(ordersPend.length),'fas fa-clock','#f59e0b')}
+          ${stat('In Progress',num(ordersProg.length),'fas fa-spinner','#3b82f6')}
+          ${stat('Deposit Requests',num(depArr.length),'fas fa-money-bill-wave','#ef4444','awaiting approval')}
+          ${stat('Total Products',num(prodArr.length),'fas fa-box-open','#0ea5e9')}
+        </div>
+        <div class="grid2">
+          <div class="card"><div class="card-title"><i class="fas fa-fire"></i> Needs Attention</div>
+            <div class="detail-list">
+              <div class="detail-row"><span class="k">Pending orders</span><span class="v"><a href="#" onclick="navigate('orders');return false">${ordersPend.length} →</a></span></div>
+              <div class="detail-row"><span class="k">Deposit requests</span><span class="v"><a href="#" onclick="navigate('deposits');return false">${depArr.length} →</a></span></div>
+              <div class="detail-row"><span class="k">In-progress orders</span><span class="v">${ordersProg.length}</span></div>
+            </div>
+          </div>
+          <div class="card"><div class="card-title"><i class="fas fa-bolt"></i> Quick Actions</div>
+            <div class="row-actions">
+              <button class="mini blue" onclick="navigate('users')"><i class="fas fa-user-plus"></i> Manage Users</button>
+              <button class="mini green" onclick="navigate('products')"><i class="fas fa-plus"></i> Add Product</button>
+              <button class="mini" onclick="navigate('giftcodes')"><i class="fas fa-gift"></i> Gift Codes</button>
+              <button class="mini" onclick="navigate('announcement')"><i class="fas fa-bullhorn"></i> Announcement</button>
+              <button class="mini" onclick="navigate('telegram')"><i class="fab fa-telegram"></i> Telegram</button>
+            </div>
+          </div>
+        </div>`;
+  }).catch(e=>{ $('mainContent').innerHTML=`<div class="empty"><i class="fas fa-triangle-exclamation"></i>Failed to load: ${esc(e.message)}</div>`; });
+};
+
+/* ---------- USERS ---------- */
+pages.users = ()=>{
+  loading();
+  get(ref(db,'users')).then(s=>{
+    let users=listToArr(s);
+    cache._allUsers=users;
+    const draw=(list)=>{
+      let rows=list.map(u=>{
+        const p=u.profile||{};
+        const name=p.name||u.displayName||'—';
+        const tag=p.isAnonymous?'<span class="chip">Guest</span>':(p.username?`<span class="chip">@${esc(p.username)}</span>`:'');
+        return `<tr>
+          <td><b>${esc(name)}</b><br>${tag}<br><span class="small">${esc(p.email||'')}</span></td>
+          <td>${money(p.walletBalance)}</td>
+          <td>${money(p.totalSpent)}</td>
+          <td>${money(p.referralEarned)}</td>
+          <td class="small">${fmtDate(p.createdAt)}</td>
+          <td class="row-actions">
+            <button class="mini green" onclick="userBalance('${u.id}')"><i class="fas fa-plus"></i> Balance</button>
+            <button class="mini blue" onclick="userDetail('${u.id}')"><i class="fas fa-eye"></i></button>
+            <button class="mini red" onclick="userDelete('${u.id}')"><i class="fas fa-trash"></i></button>
+          </td></tr>`;
+      }).join('');
+      return `<div class="table-wrap"><table><thead><tr>
+        <th>User</th><th>Wallet</th><th>Spent</th><th>Referral</th><th>Joined</th><th>Actions</th>
+      </tr></thead><tbody>${rows||'<tr><td colspan="6"><div class="empty">No users</div></td></tr>'}</tbody></table></div>`;
+    };
+    $('mainContent').innerHTML = pageHead('Users',users.length+' registered users')
+      + `<div class="toolbar"><input id="userSearch" placeholder="Search name / username / email…"><span class="small" id="userCount"></span></div>
+         <div id="usersTable">${draw(users)}</div>`;
+    const upd=(q)=>{ const f=users.filter(u=>{const p=u.profile||{};return ((p.name||'')+' '+(p.username||'')+' '+(p.email||'')+' '+u.id).toLowerCase().includes(q.toLowerCase());}); $('usersTable').innerHTML=draw(f); $('userCount').textContent=f.length+' shown'; };
+    $('userSearch').addEventListener('input',e=>upd(e.target.value));
+  });
+};
+window.userBalance = (uid)=>{
+  const u=cache._allUsers.find(x=>x.id===uid); const p=u?.profile||{};
+  openModal('Add / Subtract Balance',
+    `<div class="detail-list" style="margin-bottom:14px"><div class="detail-row"><span class="k">User</span><span class="v">${esc(p.name||'—')} (${esc(p.username||p.email||uid.slice(0,6))})</span></div><div class="detail-row"><span class="k">Current Balance</span><span class="v">${money(p.walletBalance)}</span></div></div>
+     <div class="form-field"><label>Amount (₹)</label><input type="number" id="balAmt" placeholder="e.g. 500" min="0" step="0.01"></div>
+     <div class="form-field mt"><label>Action</label><select id="balDir"><option value="add">➕ Add (credit)</option><option value="sub">➖ Subtract (debit)</option></select></div>
+     <div class="form-field mt"><label>Note (optional)</label><input id="balNote" placeholder="Reason / reference"></div>`,
+    cancelBtn()+`<button class="btn btn-green" onclick="applyBalance('${uid}')"><i class="fas fa-check"></i> Apply</button>`);
+};
+window.applyBalance = async (uid)=>{
+  const amt=parseFloat($('balAmt').value); const dir=$('balDir').value; const note=$('balNote').value.trim();
+  if(!amt||amt<=0) return toast('Enter a valid amount','warn');
+  const btn=$('modalFoot').querySelector('.btn'); btn.disabled=true;
+  try{
+    const profRef=ref(db,`users/${uid}/profile`);
+    const res=await runTransaction(profRef,(cur)=>{
+      if(!cur) return cur;
+      const bal=parseFloat(cur.walletBalance||0);
+      const next = dir==='add' ? bal+amt : Math.max(0,bal-amt);
+      cur.walletBalance=next; return cur;
+    });
+    if(!res.committed) throw new Error('User not found');
+    const signed = dir==='add'? amt : -amt;
+    await push(ref(db,`users/${uid}/walletHistory`),{ type: dir==='add'?'admin_credit':'debit', amount:amt, note: note||('Admin '+(dir==='add'?'credit':'debit')), utrId:'ADMIN_'+Date.now(), createdAt:new Date().toISOString() });
+    closeModal(); toast('Balance updated','success'); navigate('users',true);
+  }catch(e){ toast(e.message,'error'); btn.disabled=false; }
+};
+window.userDetail = (uid)=>{
+  const u=cache._allUsers.find(x=>x.id===uid); const p=u?.profile||{};
+  Promise.all([get(query(ref(db,'orders'),orderByChild('userId'),equalTo(uid))),get(ref(db,`users/${uid}/walletHistory`))]).then(([o,h])=>{
+    const orders=listToArr(o); const hist=listToArr(h).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt)).slice(0,10);
+    openModal('User Details',
+      `<div class="detail-list">
+        <div class="detail-row"><span class="k">Name</span><span class="v">${esc(p.name||'—')}</span></div>
+        <div class="detail-row"><span class="k">Username</span><span class="v">${esc(p.username||'—')}</span></div>
+        <div class="detail-row"><span class="k">Email</span><span class="v">${esc(p.email||'—')}</span></div>
+        <div class="detail-row"><span class="k">UID</span><span class="v mono small">${uid}</span></div>
+        <div class="detail-row"><span class="k">Joined</span><span class="v">${fmtDate(p.createdAt)}</span></div>
+        <div class="detail-row"><span class="k">Wallet</span><span class="v">${money(p.walletBalance)}</span></div>
+        <div class="detail-row"><span class="k">Total Spent</span><span class="v">${money(p.totalSpent)}</span></div>
+        <div class="detail-row"><span class="k">Referral Earned</span><span class="v">${money(p.referralEarned)}</span></div>
+        <div class="detail-row"><span class="k">Referred By</span><span class="v">${esc(p.referredBy||'—')}</span></div>
+        <div class="detail-row"><span class="k">Orders</span><span class="v">${orders.length}</span></div>
+      </div>
+      <div class="card-title mt"><i class="fas fa-history"></i> Recent Wallet History</div>
+      <div class="detail-list">${hist.map(t=>`<div class="detail-row"><span class="k">${esc(t.note||t.type)}</span><span class="v">${money(t.amount)}</span></div>`).join('')||'<div class="small">No history</div>'}</div>`,
+      `<button class="btn btn-ghost" onclick="closeModal()">Close</button><button class="btn btn-green" onclick="userBalance('${uid}')">Balance</button>`);
+  });
+};
+window.userDelete = (uid)=>{
+  const u=cache._allUsers.find(x=>x.id===uid);
+  openModal('Delete User',
+    `<p style="margin-bottom:10px">Delete <b>${esc(u?.profile?.name||uid)}</b>? This removes their profile, wallet history and free-service data. Orders are kept.</p><p class="small">This cannot be undone.</p>`,
+    cancelBtn()+`<button class="btn btn-red" onclick="confirmUserDelete('${uid}')">Delete</button>`);
+};
+window.confirmUserDelete = async (uid)=>{
+  try{
+    await Promise.all([
+      remove(ref(db,`users/${uid}/profile`)),
+      remove(ref(db,`users/${uid}/walletHistory`)),
+      remove(ref(db,`users/${uid}/freeServiceUsed`)),
+      remove(ref(db,`users/${uid}/freeServiceBans`)),
+      remove(ref(db,`users/${uid}/redeemedGiftCodes`)),
+    ]);
+    closeModal(); toast('User deleted','success'); navigate('users',true);
+  }catch(e){ toast(e.message,'error'); }
+};
+
+/* ---------- ORDERS ---------- */
+pages.orders = ()=>{
+  loading();
+  get(ref(db,'orders')).then(s=>{
+    let orders=listToArr(s).sort((a,b)=> new Date(b.createdAt)-new Date(a.createdAt));
+    cache._allOrders=orders;
+    const draw=(list)=> list.length? `<div class="table-wrap"><table><thead><tr>
+      <th>Order</th><th>User</th><th>Item</th><th>Amount</th><th>Status</th><th>Date</th><th>Actions</th>
+    </tr></thead><tbody>${list.map(o=>{
+      const title=o.productSnapshot?.title||o.productSnapshot?.planName||'—';
+      const on=o.orderNo?('#'+String(o.orderNo).padStart(5,'0')):('#'+String(o.id).slice(-6).toUpperCase());
+      return `<tr>
+        <td><b>${on}</b><br><span class="small mono">${esc(o.utrId||'')}</span></td>
+        <td class="small">${esc(o.userName||o.userEmail||'—')}</td>
+        <td class="small">${esc(title)}</td>
+        <td>${money(o.finalAmount)}</td>
+        <td>${statusBadge(o.status)}</td>
+        <td class="small">${fmtDate(o.createdAt)}</td>
+        <td class="row-actions">
+          <button class="mini blue" onclick="orderDetail('${o.id}')"><i class="fas fa-eye"></i></button>
+          <button class="mini green" onclick="orderStatus('${o.id}','completed')"><i class="fas fa-check"></i></button>
+          <button class="mini red" onclick="orderStatus('${o.id}','rejected')"><i class="fas fa-times"></i></button>
+        </td></tr>`;
+    }).join('')}</tbody></table></div>` : `<div class="empty"><i class="fas fa-receipt"></i>No orders</div>`;
+    $('mainContent').innerHTML = pageHead('Orders',orders.length+' total orders')
+      + `<div class="toolbar">
+          <input id="orderSearch" placeholder="Search order / user / UTR…">
+          <select id="orderFilter"><option value="all">All statuses</option><option value="pending">Pending</option><option value="progress">In Progress</option><option value="completed">Completed</option><option value="rejected">Rejected</option></select>
+        </div><div id="ordersTable">${draw(orders)}</div>`;
+    const upd=()=>{ const q=$('orderSearch').value.toLowerCase(); const f=$('orderFilter').value;
+      const list=orders.filter(o=>(f==='all'||o.status===f) && ((o.userName||'')+' '+(o.userEmail||'')+' '+(o.utrId||'')+' '+o.id+' '+(o.productSnapshot?.title||'')).toLowerCase().includes(q));
+      $('ordersTable').innerHTML=draw(list); };
+    $('orderSearch').addEventListener('input',upd); $('orderFilter').addEventListener('change',upd);
+  });
+};
+window.orderDetail = (id)=>{
+  const o=cache._allOrders.find(x=>x.id===id); if(!o) return;
+  const ps=o.productSnapshot||{};
+  const row=(k,v)=>`<div class="detail-row"><span class="k">${k}</span><span class="v">${v}</span></div>`;
+  openModal('Order '+ (o.orderNo?('#'+String(o.orderNo).padStart(5,'0')):id.slice(-6)),
+    `<div class="detail-list">
+      ${row('Status',statusBadge(o.status))}
+      ${row('Order ID',`<span class="mono small">${id}</span>`)}
+      ${row('User',esc(o.userName||o.userEmail||'—'))}
+      ${row('Item',esc(ps.title||ps.planName||'—'))}
+      ${row('Amount',money(o.finalAmount))}
+      ${row('UTR / Ref',`<span class="mono">${esc(o.utrId||'—')}</span>`)}
+      ${row('Payment',esc(o.paymentMethod||'UPI'))}
+      ${row('Link',o.targetLink?`<a href="${o.targetLink.startsWith('http')?o.targetLink:'https://'+o.targetLink}" target="_blank">${esc(o.targetLink)}</a>`:'—')}
+      ${o.targetLink2?row('Link 2',esc(o.targetLink2)):''}
+      ${o.pollOption?row('Poll Option',esc(o.pollOption)):''}
+      ${o.customComments?row('Comments',`<span style="white-space:pre-line">${esc(o.customComments)}</span>`):''}
+      ${row('Created',fmtDate(o.createdAt))}
+      ${row('Auto-complete',o.autoCompleteAt?fmtDate(o.autoCompleteAt):'—')}
+      ${row('Provider Order',esc(o.apiOrderId||'—'))}
+      ${row('API Status',esc(o.apiStatus||'—'))}
+    </div>
+    <div class="card-title mt"><i class="fas fa-pen"></i> Set Status</div>
+    <div class="form-grid">
+      <div class="form-field"><label>Status</label><select id="ordStatus"><option value="pending">Pending</option><option value="progress">In Progress</option><option value="completed">Completed</option><option value="rejected">Rejected</option></select></div>
+      <div class="form-field"><label>Auto-complete (optional)</label><input type="datetime-local" id="ordAuto"></div>
+    </div>`,
+    `<button class="btn btn-ghost" onclick="closeModal()">Close</button><button class="btn btn-green" onclick="saveOrder('${id}')">Save</button>`);
+  $('ordStatus').value=o.status||'pending';
+  if(o.autoCompleteAt){ const d=new Date(o.autoCompleteAt); if(!isNaN(d)){ const pad=n=>String(n).padStart(2,'0'); $('ordAuto').value=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`; } }
+};
+window.saveOrder = async (id)=>{
+  const st=$('ordStatus').value; const auto=$('ordAuto').value;
+  const upd={status:st, updatedAt:new Date().toISOString()};
+  if(auto) upd.autoCompleteAt=new Date(auto).toISOString();
+  try{ await update(ref(db,`orders/${id}`),upd); closeModal(); toast('Order updated','success'); navigate('orders',true); }
+  catch(e){ toast(e.message,'error'); }
+};
+window.orderStatus = async (id,st)=>{
+  try{ await update(ref(db,`orders/${id}`),{status:st,updatedAt:new Date().toISOString()}); toast('Order '+st,'success'); navigate('orders',true); }
+  catch(e){ toast(e.message,'error'); }
+};
+
+/* ---------- PRODUCTS ---------- */
+pages.products = ()=>{
+  loading();
+  get(ref(db,'products')).then(s=>{
+    const prods=listToArr(s); cache._allProducts=prods;
+    const draw=(list)=> list.length? `<div class="table-wrap"><table><thead><tr>
+      <th>Title</th><th>Category</th><th>Sub</th><th>Price</th><th>Qty</th><th>API</th><th>Active</th><th>Actions</th>
+    </tr></thead><tbody>${list.map(p=>`<tr>
+      <td><b>${esc(p.title||'—')}</b></td>
+      <td>${esc(p.category||'—')}</td>
+      <td class="small">${esc(p.subCategory||'—')}</td>
+      <td>${parseFloat(p.discountedPrice)===0?'<span class="badge b-completed">FREE</span>':money(p.discountedPrice)}</td>
+      <td class="small">${esc(p.quantity||'—')}</td>
+      <td>${p.apiUrl&&p.apiKey&&p.serviceId?'<span class="badge b-completed">Yes</span>':'<span class="badge b-grey">No</span>'}</td>
+      <td>${p.isActive===false?'<span class="badge b-rejected">Off</span>':'<span class="badge b-completed">On</span>'}</td>
+      <td class="row-actions">
+        <button class="mini blue" onclick="productEdit('${p.id}')"><i class="fas fa-pen"></i></button>
+        <button class="mini red" onclick="productDelete('${p.id}')"><i class="fas fa-trash"></i></button>
+      </td></tr>`).join('')}</tbody></table></div>` : `<div class="empty"><i class="fas fa-box-open"></i>No products</div>`;
+    $('mainContent').innerHTML = pageHead('Products',prods.length+' services','<button class="btn btn-green" style="width:auto;padding:10px 16px" onclick="productEdit()"><i class="fas fa-plus"></i> Add Product</button>')
+      + `<div class="toolbar"><input id="prodSearch" placeholder="Search product…"></div><div id="prodTable">${draw(prods)}</div>`;
+    $('prodSearch').addEventListener('input',e=>{ const q=e.target.value.toLowerCase(); $('prodTable').innerHTML=draw(prods.filter(p=>((p.title||'')+' '+(p.category||'')+' '+(p.subCategory||'')).toLowerCase().includes(q))); });
+  });
+};
+window.productEdit = (id)=>{
+  const p = id? cache._allProducts.find(x=>x.id===id) : {isActive:true, freeRestrictionEnabled:true};
+  if(id&&!p) return;
+  const f=(name,label,val,type='text',extra='')=>`<div class="form-field"><label>${label}</label><input type="${type}" id="pf_${name}" value="${esc(val==null?'':val)}" ${extra}></div>`;
+  openModal(id?'Edit Product':'Add Product',
+    `<div class="form-grid">
+      <div class="form-field full"><label>Title *</label><input id="pf_title" value="${esc(p.title||'')}"></div>
+      ${f('category','Category *',p.category)}
+      ${f('subCategory','Sub Category',p.subCategory)}
+      ${f('discountedPrice','Price ₹ *',p.discountedPrice,'number','step="0.01" min="0"')}
+      ${f('quantity','Quantity',p.quantity)}
+      ${f('avgTime','Avg Time (e.g. 2 Hours)',p.avgTime)}
+      ${f('specification','Specification (chip)',p.specification)}
+      ${f('freeLimit','Free Limit (0=not free)',p.freeLimit,'number')}
+      <div class="form-field full"><label>Description</label><textarea id="pf_description">${esc(p.description||'')}</textarea></div>
+      <div class="form-field full"><label>Features (one per line)</label><textarea id="pf_features">${esc((p.features||[]).join('\n'))}</textarea></div>
+      <div class="form-field full"><label>Image URL (optional)</label><input id="pf_imageUrl" value="${esc(p.imageUrl||'')}"></div>
+    </div>
+    <div class="card-title mt"><i class="fas fa-plug"></i> Provider API (delivery)</div>
+    <div class="form-grid">
+      <div class="form-field full"><label>API URL</label><input id="pf_apiUrl" value="${esc(p.apiUrl||'')}" placeholder="https://provider.com/api/v2"></div>
+      ${f('apiKey','API Key',p.apiKey)}
+      ${f('serviceId','Service ID',p.serviceId)}
+    </div>
+    <div class="flex between mt">
+      <label class="flex"><span class="switch"><input type="checkbox" id="pf_active" ${p.isActive!==false?'checked':''}><span class="slider"></span></span> Active</label>
+      <label class="flex"><span class="switch"><input type="checkbox" id="pf_restrict" ${p.freeRestrictionEnabled!==false?'checked':''}><span class="slider"></span></span> Free-link restriction</label>
+    </div>`,
+    cancelBtn()+`<button class="btn btn-green" onclick="productSave('${id||''}')"><i class="fas fa-check"></i> Save</button>`);
+};
+window.productSave = async (id)=>{
+  const v=n=>$('pf_'+n).value.trim();
+  const data={
+    title:v('title'), category:v('category'), subCategory:v('subCategory')||'General',
+    discountedPrice:v('discountedPrice')||'0', quantity:v('quantity'), avgTime:v('avgTime'),
+    specification:v('specification'), freeLimit:v('freeLimit')||'0',
+    description:v('description'), features:v('features').split('\n').map(s=>s.trim()).filter(Boolean),
+    imageUrl:v('imageUrl'), apiUrl:v('apiUrl'), apiKey:v('apiKey'), serviceId:v('serviceId'),
+    isActive:$('pf_active').checked, freeRestrictionEnabled:$('pf_restrict').checked,
+  };
+  if(!data.title) return toast('Title required','warn');
+  try{
+    if(id) await update(ref(db,`products/${id}`),data);
+    else await push(ref(db,'products'),data);
+    closeModal(); toast('Product saved','success'); navigate('products',true);
+  }catch(e){ toast(e.message,'error'); }
+};
+window.productDelete = (id)=>{
+  openModal('Delete Product',`<p>Delete this product? Existing orders are kept.</p>`,cancelBtn()+`<button class="btn btn-red" onclick="confirmProductDelete('${id}')">Delete</button>`);
+};
+window.confirmProductDelete = async(id)=>{ try{ await remove(ref(db,`products/${id}`)); closeModal(); toast('Deleted','success'); navigate('products',true);}catch(e){toast(e.message,'error');} };
+
+/* ---------- EXCLUSIVE PACKS ---------- */
+pages.packs = ()=>{
+  loading();
+  get(ref(db,'exclusivePacks')).then(s=>{
+    const packs=listToArr(s); cache._allPacks=packs;
+    const draw=(list)=> list.length? `<div class="table-wrap"><table><thead><tr><th>Pack</th><th>Price</th><th>Services</th><th>Active</th><th>Actions</th></tr></thead><tbody>${list.map(p=>`<tr>
+      <td><b>${esc(p.packName||p.planName||'—')}</b></td><td>${money(p.price)}</td><td class="small">${(p.selectedServices||[]).length}</td>
+      <td>${p.isActive===false?'<span class="badge b-rejected">Off</span>':'<span class="badge b-completed">On</span>'}</td>
+      <td class="row-actions"><button class="mini blue" onclick="packEdit('${p.id}')"><i class="fas fa-pen"></i></button><button class="mini red" onclick="packDelete('${p.id}')"><i class="fas fa-trash"></i></button></td>
+    </tr>`).join('')}</tbody></table></div>` : `<div class="empty"><i class="fas fa-crown"></i>No packs</div>`;
+    $('mainContent').innerHTML = pageHead('Exclusive Packs',packs.length+' packs','<button class="btn btn-green" style="width:auto;padding:10px 16px" onclick="packEdit()"><i class="fas fa-plus"></i> Add Pack</button>')+`<div id="packTable">${draw(packs)}</div>`;
+  });
+};
+window.packEdit = (id)=>{
+  const p=id? cache._allPacks.find(x=>x.id===id):{isActive:true,features:[],selectedServices:[]};
+  if(id&&!p) return;
+  openModal(id?'Edit Pack':'Add Pack',
+    `<div class="form-grid">
+      <div class="form-field full"><label>Pack Name *</label><input id="pk_name" value="${esc(p.packName||p.planName||'')}"></div>
+      <div class="form-field"><label>Price ₹ *</label><input type="number" step="0.01" id="pk_price" value="${esc(p.price||'')}"></div>
+      <div class="form-field"><label>Avg Time</label><input id="pk_avgTime" value="${esc(p.avgTime||'')}"></div>
+      <div class="form-field full"><label>Description</label><textarea id="pk_desc">${esc(p.description||'')}</textarea></div>
+      <div class="form-field full"><label>Features (one per line)</label><textarea id="pk_features">${esc((p.features||[]).join('\n'))}</textarea></div>
+      <div class="form-field full"><label>Selected Services (JSON array) *</label><textarea id="pk_services" style="min-height:110px">${esc(JSON.stringify(p.selectedServices||[],null,2))}</textarea><div class="hint">Each item: { "apiUrl":"", "apiKey":"", "serviceId":"", "quantity":"" }</div></div>
+    </div>
+    <div class="flex between mt">
+      <label class="flex"><span class="switch"><input type="checkbox" id="pk_active" ${p.isActive!==false?'checked':''}><span class="slider"></span></span> Active</label>
+      <label class="flex"><span class="switch"><input type="checkbox" id="pk_featured" ${p.isFeatured?'checked':''}><span class="slider"></span></span> Featured</label>
+      <label class="flex"><span class="switch"><input type="checkbox" id="pk_best" ${p.isBestService?'checked':''}><span class="slider"></span></span> Best Service</label>
+    </div>`,
+    cancelBtn()+`<button class="btn btn-green" onclick="packSave('${id||''}')">Save</button>`);
+};
+window.packSave = async(id)=>{
+  let services;
+  try{ services=JSON.parse($('pk_services').value||'[]'); if(!Array.isArray(services)) throw 0; }
+  catch(e){ return toast('Services must be a JSON array','error'); }
+  const data={ packName:$('pk_name').value.trim(), price:$('pk_price').value||'0', avgTime:$('pk_avgTime').value.trim(),
+    description:$('pk_desc').value.trim(), features:$('pk_features').value.split('\n').map(s=>s.trim()).filter(Boolean),
+    selectedServices:services, isActive:$('pk_active').checked, isFeatured:$('pk_featured').checked, isBestService:$('pk_best').checked };
+  if(!data.packName) return toast('Pack name required','warn');
+  try{ if(id) await update(ref(db,`exclusivePacks/${id}`),data); else await push(ref(db,'exclusivePacks'),data); closeModal(); toast('Pack saved','success'); navigate('packs',true); }
+  catch(e){ toast(e.message,'error'); }
+};
+window.packDelete = (id)=>{ openModal('Delete Pack',`<p>Delete this pack?</p>`,cancelBtn()+`<button class="btn btn-red" onclick="confirmPackDelete('${id}')">Delete</button>`); };
+window.confirmPackDelete = async(id)=>{ try{ await remove(ref(db,`exclusivePacks/${id}`)); closeModal(); toast('Deleted','success'); navigate('packs',true);}catch(e){toast(e.message,'error');} };
+
+/* ---------- DEPOSIT REQUESTS ---------- */
+pages.deposits = ()=>{
+  loading();
+  get(ref(db,'depositRequests')).then(s=>{
+    let deps=listToArr(s).sort((a,b)=> new Date(b.createdAt)-new Date(a.createdAt));
+    cache._allDeps=deps;
+    const pending=deps.filter(d=>(d.status||'pending')==='pending').length;
+    $('navDeposits').textContent=pending; $('navDeposits').classList.toggle('hidden',pending===0);
+    const draw=(list)=> list.length? `<div class="table-wrap"><table><thead><tr><th>User</th><th>Method</th><th>Amount</th><th>Ref / Txn</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead><tbody>${list.map(d=>`<tr>
+      <td class="small">${esc(d.userName||d.userEmail||'—')}</td><td>${esc((d.method||'').toUpperCase())}</td><td>${money(d.inrAmount)}</td>
+      <td class="small mono">${esc(d.txnId||'—')}</td><td>${statusBadge(d.status||'pending')}</td><td class="small">${fmtDate(d.createdAt)}</td>
+      <td class="row-actions">${(d.status||'pending')==='pending'?`<button class="mini green" onclick="depositApprove('${d.id}')"><i class="fas fa-check"></i></button><button class="mini red" onclick="depositReject('${d.id}')"><i class="fas fa-times"></i></button>`:''}</td>
+    </tr>`).join('')}</tbody></table></div>` : `<div class="empty"><i class="fas fa-money-bill-wave"></i>No deposit requests</div>`;
+    $('mainContent').innerHTML = pageHead('Deposit Requests',deps.length+' total · '+pending+' pending')
+      + `<div class="toolbar"><select id="depFilter"><option value="all">All</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select></div><div id="depTable">${draw(deps)}</div>`;
+    $('depFilter').addEventListener('change',e=>{ const f=e.target.value; $('depTable').innerHTML=draw(deps.filter(d=>(d.status||'pending')===(f==='all'?'':f)||f==='all')); });
+  });
+};
+async function creditDeposit(userId, amt, method, txnId){
+  const profRef=ref(db,`users/${userId}/profile`);
+  await runTransaction(profRef,(cur)=>{ if(!cur) return cur; cur.walletBalance=(parseFloat(cur.walletBalance||0))+amt; return cur; });
+  await push(ref(db,`users/${userId}/walletHistory`),{ type:'credit', method, amount:amt, note:(method||'Deposit')+' Deposit Approved', utrId:txnId, createdAt:new Date().toISOString() });
+}
+window.depositApprove = (id)=>{
+  const d=cache._allDeps.find(x=>x.id===id);
+  openModal('Approve Deposit',`<div class="detail-list"><div class="detail-row"><span class="k">User</span><span class="v">${esc(d.userName||d.userEmail||'—')}</span></div><div class="detail-row"><span class="k">Amount</span><span class="v">${money(d.inrAmount)}</span></div><div class="detail-row"><span class="k">Method</span><span class="v">${esc((d.method||'').toUpperCase())}</span></div></div><p class="small mt">Approving credits the amount to the user's wallet.</p>`,
+    cancelBtn()+`<button class="btn btn-green" onclick="confirmDeposit('${id}','approved')">Approve & Credit</button>`);
+};
+window.depositReject = (id)=>{
+  openModal('Reject Deposit',`<p>Reject this deposit request? It will not credit the wallet.</p>`,cancelBtn()+`<button class="btn btn-red" onclick="confirmDeposit('${id}','rejected')">Reject</button>`);
+};
+window.confirmDeposit = async(id,st)=>{
+  const d=cache._allDeps.find(x=>x.id===id);
+  try{
+    await update(ref(db,`depositRequests/${id}`),{status:st,reviewedAt:new Date().toISOString(),reviewedBy:ME.uid});
+    if(st==='approved'){ await creditDeposit(d.userId,parseFloat(d.inrAmount),d.method,d.txnId); }
+    closeModal(); toast('Deposit '+st,'success'); navigate('deposits',true);
+  }catch(e){ toast(e.message,'error'); }
+};
+
+/* ---------- GIFT CODES ---------- */
+pages.giftcodes = ()=>{
+  loading();
+  get(ref(db,'giftCodes')).then(s=>{
+    const codes=listToArr(s); cache._allCodes=codes;
+    const draw=(list)=> list.length? `<div class="table-wrap"><table><thead><tr><th>Code</th><th>Amount</th><th>Used</th><th>Max</th><th>Expires</th><th>Active</th><th>Actions</th></tr></thead><tbody>${list.map(c=>`<tr>
+      <td><b class="mono">${esc(c.code||'—')}</b></td><td>${money(c.amount)}</td><td class="small">${c.usedCount||0}</td><td class="small">${c.maxUsers||'∞'}</td><td class="small">${c.expiresAt?fmtDate(c.expiresAt):'—'}</td>
+      <td>${c.isActive===false?'<span class="badge b-rejected">Off</span>':'<span class="badge b-completed">On</span>'}</td>
+      <td class="row-actions"><button class="mini blue" onclick="codeEdit('${c.id}')"><i class="fas fa-pen"></i></button><button class="mini red" onclick="codeDelete('${c.id}')"><i class="fas fa-trash"></i></button></td>
+    </tr>`).join('')}</tbody></table></div>` : `<div class="empty"><i class="fas fa-gift"></i>No gift codes</div>`;
+    $('mainContent').innerHTML = pageHead('Gift Codes',codes.length+' codes','<button class="btn btn-green" style="width:auto;padding:10px 16px" onclick="codeEdit()"><i class="fas fa-plus"></i> Add Code</button>')+`<div id="codeTable">${draw(codes)}</div>`;
+  });
+};
+window.codeEdit = (id)=>{
+  const c=id? cache._allCodes.find(x=>x.id===id):{isActive:true,maxUsers:0};
+  openModal(id?'Edit Gift Code':'Add Gift Code',
+    `<div class="form-grid">
+      <div class="form-field full"><label>Code *</label><input id="gc_code" value="${esc(c.code||'')}" style="text-transform:uppercase;letter-spacing:2px;font-weight:700"></div>
+      <div class="form-field"><label>Amount ₹ *</label><input type="number" step="0.01" id="gc_amount" value="${esc(c.amount||'')}"></div>
+      <div class="form-field"><label>Max Users (0=∞)</label><input type="number" id="gc_max" value="${esc(c.maxUsers||0)}"></div>
+      <div class="form-field full"><label>Expires At (optional)</label><input type="datetime-local" id="gc_exp"></div>
+    </div>
+    <label class="flex mt"><span class="switch"><input type="checkbox" id="gc_active" ${c.isActive!==false?'checked':''}><span class="slider"></span></span> Active</label>`,
+    cancelBtn()+`<button class="btn btn-green" onclick="codeSave('${id||''}')">Save</button>`);
+  if(c.expiresAt){ const d=new Date(c.expiresAt); if(!isNaN(d)){ const p=n=>String(n).padStart(2,'0'); $('gc_exp').value=`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; } }
+};
+window.codeSave = async(id)=>{
+  const data={ code:$('gc_code').value.trim().toUpperCase(), amount:$('gc_amount').value||'0', maxUsers:parseInt($('gc_max').value)||0,
+    expiresAt:$('gc_exp').value?new Date($('gc_exp').value).toISOString():null, isActive:$('gc_active').checked };
+  if(!data.code) return toast('Code required','warn');
+  if(id) data.usedCount=cache._allCodes.find(x=>x.id===id)?.usedCount||0;
+  try{ if(id) await update(ref(db,`giftCodes/${id}`),data); else await push(ref(db,'giftCodes'),{...data,usedCount:0}); closeModal(); toast('Saved','success'); navigate('giftcodes',true); }
+  catch(e){ toast(e.message,'error'); }
+};
+window.codeDelete = (id)=>{ openModal('Delete Code',`<p>Delete this gift code?</p>`,cancelBtn()+`<button class="btn btn-red" onclick="confirmCodeDelete('${id}')">Delete</button>`); };
+window.confirmCodeDelete = async(id)=>{ try{ await remove(ref(db,`giftCodes/${id}`)); closeModal(); toast('Deleted','success'); navigate('giftcodes',true);}catch(e){toast(e.message,'error');} };
+
+/* ---------- COUPONS ---------- */
+pages.coupons = ()=>{
+  loading();
+  get(ref(db,'coupons')).then(s=>{
+    const cps=listToArr(s); cache._allCoupons=cps;
+    const draw=(list)=> list.length? `<div class="table-wrap"><table><thead><tr><th>Code</th><th>Discount</th><th>Min Order</th><th>Used</th><th>Limit</th><th>Active</th><th>Actions</th></tr></thead><tbody>${list.map(c=>`<tr>
+      <td><b class="mono">${esc(c.code||'—')}</b></td><td>${c.discountType==='percentage'?(c.discountValue+'%'):money(c.discountValue)}</td>
+      <td class="small">${c.minOrder?money(c.minOrder):'—'}</td><td class="small">${c.usedCount||0}</td><td class="small">${c.usageLimit||'∞'}</td>
+      <td>${c.isActive===false?'<span class="badge b-rejected">Off</span>':'<span class="badge b-completed">On</span>'}</td>
+      <td class="row-actions"><button class="mini blue" onclick="couponEdit('${c.id}')"><i class="fas fa-pen"></i></button><button class="mini red" onclick="couponDelete('${c.id}')"><i class="fas fa-trash"></i></button></td>
+    </tr>`).join('')}</tbody></table></div>` : `<div class="empty"><i class="fas fa-ticket"></i>No coupons</div>`;
+    $('mainContent').innerHTML = pageHead('Coupons',cps.length+' coupons','<button class="btn btn-green" style="width:auto;padding:10px 16px" onclick="couponEdit()"><i class="fas fa-plus"></i> Add Coupon</button>')+`<div id="cpTable">${draw(cps)}</div>`;
+  });
+};
+window.couponEdit = (id)=>{
+  const c=id? cache._allCoupons.find(x=>x.id===id):{isActive:true,discountType:'percentage',usageLimit:0,minOrder:0};
+  openModal(id?'Edit Coupon':'Add Coupon',
+    `<div class="form-grid">
+      <div class="form-field full"><label>Code *</label><input id="cp_code" value="${esc(c.code||'')}" style="text-transform:uppercase;letter-spacing:2px;font-weight:700"></div>
+      <div class="form-field"><label>Discount Type</label><select id="cp_type"><option value="percentage">Percentage %</option><option value="fixed">Fixed ₹</option></select></div>
+      <div class="form-field"><label>Discount Value</label><input type="number" step="0.01" id="cp_val" value="${esc(c.discountValue||'')}"></div>
+      <div class="form-field"><label>Min Order ₹ (0=none)</label><input type="number" id="cp_min" value="${esc(c.minOrder||0)}"></div>
+      <div class="form-field"><label>Usage Limit (0=∞)</label><input type="number" id="cp_limit" value="${esc(c.usageLimit||0)}"></div>
+    </div>
+    <label class="flex mt"><span class="switch"><input type="checkbox" id="cp_active" ${c.isActive!==false?'checked':''}><span class="slider"></span></span> Active</label>`,
+    cancelBtn()+`<button class="btn btn-green" onclick="couponSave('${id||''}')">Save</button>`);
+  $('cp_type').value=c.discountType||'percentage';
+};
+window.couponSave = async(id)=>{
+  const data={ code:$('cp_code').value.trim().toUpperCase(), discountType:$('cp_type').value, discountValue:$('cp_val').value||'0',
+    minOrder:parseFloat($('cp_min').value)||0, usageLimit:parseInt($('cp_limit').value)||0, isActive:$('cp_active').checked };
+  if(!data.code) return toast('Code required','warn');
+  if(id) data.usedCount=cache._allCoupons.find(x=>x.id===id)?.usedCount||0;
+  try{ if(id) await update(ref(db,`coupons/${id}`),data); else await push(ref(db,'coupons'),{...data,usedCount:0}); closeModal(); toast('Saved','success'); navigate('coupons',true); }
+  catch(e){ toast(e.message,'error'); }
+};
+window.couponDelete = (id)=>{ openModal('Delete Coupon',`<p>Delete this coupon?</p>`,cancelBtn()+`<button class="btn btn-red" onclick="confirmCouponDelete('${id}')">Delete</button>`); };
+window.confirmCouponDelete = async(id)=>{ try{ await remove(ref(db,`coupons/${id}`)); closeModal(); toast('Deleted','success'); navigate('coupons',true);}catch(e){toast(e.message,'error');} };
+
+/* ---------- SUPPORT CHATS ---------- */
+pages.chats = ()=>{
+  loading();
+  get(ref(db,'chats')).then(s=>{
+    const chats=listToArr(s); cache._allChats=chats;
+    const draw=(list)=> list.length? list.map(c=>{
+      const info=c.info||{};
+      return `<div class="chat-user-item" onclick="openChat('${c.id}')">
+        <div class="flex between"><b>${esc(info.userName||'User')}</b>${(info.adminUnread||0)>0?`<span class="badge b-rejected">${info.adminUnread} new</span>`:''}</div>
+        <div class="small">${esc((info.lastMessage||'').slice(0,60))}</div>
+        <div class="small">${fmtDate(info.lastMessageTime)}</div>
+      </div>`;
+    }).join('') : `<div class="empty"><i class="fas fa-headset"></i>No chats</div>`;
+    $('mainContent').innerHTML = pageHead('Support Chats',chats.length+' conversations')+`<div class="toolbar"><input id="chatSearch" placeholder="Search user…"></div><div id="chatList">${draw(chats)}</div>`;
+    $('chatSearch').addEventListener('input',e=>{ const q=e.target.value.toLowerCase(); $('chatList').innerHTML=draw(chats.filter(c=>((c.info?.userName||'')+'').toLowerCase().includes(q))); });
+  });
+};
+window.openChat = (uid)=>{
+  const c=cache._allChats.find(x=>x.id===uid); const info=c?.info||{};
+  openModal('Chat · '+esc(info.userName||'User'),
+    `<div class="chat-box" id="chatBox"><div class="small">Loading…</div></div>
+     <div class="chat-input"><input id="chatMsg" placeholder="Type reply…"><button class="btn" style="width:auto;padding:0 18px" onclick="sendChat('${uid}')"><i class="fas fa-paper-plane"></i></button></div>`,
+    `<button class="btn btn-ghost" onclick="closeModal()">Close</button>`);
+  const box=$('chatBox'); box.innerHTML='';
+  const off=onValue(ref(db,`chats/${uid}/messages`),s=>{
+    box.innerHTML='';
+    if(!s.exists()){ box.innerHTML='<div class="small">No messages</div>'; }
+    else s.forEach(m=>{ const v=m.val(); const d=document.createElement('div'); d.className='msg-bubble '+(v.sender==='user'?'msg-user':'msg-admin'); d.textContent=v.message||v.text||''; box.appendChild(d); });
+    box.scrollTop=box.scrollHeight;
+  });
+  unsub.push(off);
+  update(ref(db,`chats/${uid}/info`),{adminUnread:0}).catch(()=>{});
+  $('chatMsg').addEventListener('keydown',e=>{ if(e.key==='Enter') sendChat(uid); });
+};
+window.sendChat = async (uid)=>{
+  const inp=$('chatMsg'); const msg=inp.value.trim(); if(!msg) return;
+  try{
+    await push(ref(db,`chats/${uid}/messages`),{message:msg,sender:'admin',timestamp:new Date().toISOString()});
+    await update(ref(db,`chats/${uid}/info`),{userName:ME.displayName||'Admin',lastMessage:msg,lastMessageTime:new Date().toISOString(),userUnread:(cache._allChats.find(x=>x.id===uid)?.info?.userUnread||0)+1}).catch(()=>{});
+    inp.value='';
+  }catch(e){ toast(e.message,'error'); }
+};
+
+/* ---------- REFERRAL ---------- */
+pages.referral = ()=>{
+  loading();
+  get(ref(db,'meta/referralSettings')).then(s=>{
+    const r=s.exists()?s.val():{};
+    $('mainContent').innerHTML = pageHead('Referral Settings','Configure the refer & earn program')
+      + `<div class="card"><div class="card-title"><i class="fas fa-users-line"></i> Program</div>
+        <div class="flex between"><span>Program active</span><label class="switch"><input type="checkbox" id="rf_active" ${r.active!==false?'checked':''}><span class="slider"></span></label></div>
+        <div class="form-grid mt">
+          <div class="form-field"><label>Spend Reward %</label><input type="number" step="0.1" id="rf_spend" value="${esc(r.spendPercent||0)}"><div class="hint">Referrer earns this % of every order the invited user places.</div></div>
+          <div class="form-field"><label>Max Reward / User ₹ (0=∞)</label><input type="number" id="rf_max" value="${esc(r.maxRewardPerUser||0)}"></div>
+          <div class="form-field full"><label>Description (shown to users)</label><textarea id="rf_desc">${esc(r.description||'')}</textarea></div>
+        </div>
+        <button class="btn btn-green mt" onclick="saveReferral()"><i class="fas fa-check"></i> Save Settings</button>
+      </div>`;
+  });
+};
+window.saveReferral = async ()=>{
+  const data={ active:$('rf_active').checked, spendPercent:parseFloat($('rf_spend').value)||0, maxRewardPerUser:parseFloat($('rf_max').value)||0, description:$('rf_desc').value.trim() };
+  try{ await update(ref(db,'meta/referralSettings'),data); toast('Referral settings saved','success'); }
+  catch(e){ toast(e.message,'error'); }
+};
+
+/* ---------- TELEGRAM BOT ---------- */
+pages.telegram = ()=>{
+  loading();
+  get(ref(db,'meta/telegramBot')).then(s=>{
+    const t=s.exists()?s.val():{};
+    const f=(id,label,val)=>`<div class="form-field full"><label>${label}</label><input id="${id}" value="${esc(val||'')}"></div>`;
+    $('mainContent').innerHTML = pageHead('Telegram Bot','Notifications for orders, top-ups, support & gift codes')
+      + `<div class="card"><div class="card-title"><i class="fab fa-telegram"></i> Bot Configuration</div>
+        <div class="form-grid">
+          ${f('tg_token','Bot Token',t.token)}
+          ${f('tg_chat','Order Channel Chat ID',t.chatId)}
+          ${f('tg_topup','Top-Up Chat ID',t.topUpChatId)}
+          ${f('tg_support','Support Chat ID',t.supportChatId)}
+          ${f('tg_gift','Gift-Code Channel Chat ID',t.giftCodeChatId)}
+        </div>
+        <button class="btn btn-green mt" onclick="saveTelegram()"><i class="fas fa-check"></i> Save</button>
+        <button class="btn btn-ghost mt" onclick="testTelegram()"><i class="fas fa-paper-plane"></i> Send Test Message</button>
+      </div>`;
+  });
+};
+window.saveTelegram = async ()=>{
+  const data={ token:$('tg_token').value.trim(), chatId:$('tg_chat').value.trim(), topUpChatId:$('tg_topup').value.trim(), supportChatId:$('tg_support').value.trim(), giftCodeChatId:$('tg_gift').value.trim() };
+  try{ await update(ref(db,'meta/telegramBot'),data); toast('Telegram config saved','success'); }
+  catch(e){ toast(e.message,'error'); }
+};
+window.testTelegram = async ()=>{
+  const token=$('tg_token').value.trim(); const chat=$('tg_chat').value.trim();
+  if(!token||!chat) return toast('Token + Order Chat ID required','warn');
+  try{ const r=await fetch(`https://api.telegram.org/bot${token}/sendMessage`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:chat,text:'✅ Admin panel test message from Wholesale Provider.'})}); const j=await r.json(); toast(j.ok?'Test message sent!':('Failed: '+(j.description||'error')),j.ok?'success':'error'); }
+  catch(e){ toast(e.message,'error'); }
+};
+
+/* ---------- PAYMENTS / UPI ---------- */
+pages.payments = ()=>{
+  loading();
+  get(ref(db,'meta/paymentGateway')).then(s=>{
+    const p=s.exists()?s.val():{}; const pp=p.paypal||{}; const bn=p.binance||{};
+    $('mainContent').innerHTML = pageHead('Payments / UPI','Store UPI + PayPal + Binance manual deposit config')
+      + `<div class="card"><div class="card-title"><i class="fas fa-qrcode"></i> UPI (used for all QR payments)</div>
+        <div class="form-grid">
+          <div class="form-field"><label>UPI ID</label><input id="pg_upi" value="${esc(p.upiId||'Paytmqr6i3w0w@ptys')}"></div>
+          <div class="form-field"><label>UPI Name</label><input id="pg_upiname" value="${esc(p.upiName||'SACHIN SAYSING RAUT')}"></div>
+        </div>
+        <div class="small mt">Note: the store's main UPI ID/Name are also hard-coded in the store HTML. Update both places if you change them.</div>
+      </div>
+      <div class="card"><div class="card-title"><i class="fab fa-paypal"></i> PayPal</div>
+        <div class="form-grid">
+          <div class="form-field"><label>PayPal Handle</label><input id="pg_pp_handle" value="${esc(pp.handle||'')}"></div>
+          <div class="form-field"><label>Min Amount ₹</label><input type="number" id="pg_pp_min" value="${esc(pp.minAmount||55)}"></div>
+          <div class="form-field full"><label>PayPal QR URL</label><input id="pg_pp_qr" value="${esc(pp.qrUrl||'')}"></div>
+        </div>
+      </div>
+      <div class="card"><div class="card-title"><i class="fas fa-coins"></i> Binance</div>
+        <div class="form-grid">
+          <div class="form-field"><label>Binance ID</label><input id="pg_bn_id" value="${esc(bn.binanceId||'')}"></div>
+          <div class="form-field"><label>Min Amount ₹</label><input type="number" id="pg_bn_min" value="${esc(bn.minAmount||90)}"></div>
+          <div class="form-field full"><label>Binance QR URL</label><input id="pg_bn_qr" value="${esc(bn.qrUrl||'')}"></div>
+        </div>
+      </div>
+      <button class="btn btn-green" onclick="savePayments()"><i class="fas fa-check"></i> Save Payment Settings</button>`;
+  });
+};
+window.savePayments = async ()=>{
+  const data={ upiId:$('pg_upi').value.trim(), upiName:$('pg_upiname').value.trim(),
+    paypal:{ handle:$('pg_pp_handle').value.trim(), minAmount:parseFloat($('pg_pp_min').value)||55, qrUrl:$('pg_pp_qr').value.trim() },
+    binance:{ binanceId:$('pg_bn_id').value.trim(), minAmount:parseFloat($('pg_bn_min').value)||90, qrUrl:$('pg_bn_qr').value.trim() } };
+  try{ await update(ref(db,'meta/paymentGateway'),data); toast('Payment settings saved','success'); }
+  catch(e){ toast(e.message,'error'); }
+};
+
+/* ---------- CRYPTO ---------- */
+pages.crypto = ()=>{
+  loading();
+  get(ref(db,'meta/cryptoGateway')).then(s=>{
+    const c=s.exists()?s.val():{};
+    $('mainContent').innerHTML = pageHead('Crypto Gateway','Heleket USD/INR rate & maintenance')
+      + `<div class="card"><div class="card-title"><i class="fas fa-coins"></i> Settings</div>
+        <div class="form-grid">
+          <div class="form-field"><label>USD → INR Rate</label><input type="number" step="0.1" id="cr_rate" value="${esc(c.usdInrRate||83)}"></div>
+          <div class="form-field"><label>Status</label><select id="cr_status"><option value="on">On</option><option value="off">Off (maintenance)</option></select></div>
+        </div>
+        <button class="btn btn-green mt" onclick="saveCrypto()"><i class="fas fa-check"></i> Save</button>
+      </div>`;
+    $('cr_status').value=c.status==='off'?'off':'on';
+  });
+};
+window.saveCrypto = async ()=>{
+  const data={ usdInrRate:parseFloat($('cr_rate').value)||83, status:$('cr_status').value };
+  try{ await update(ref(db,'meta/cryptoGateway'),data); toast('Crypto settings saved','success'); }
+  catch(e){ toast(e.message,'error'); }
+};
+
+/* ---------- ANNOUNCEMENT ---------- */
+pages.announcement = ()=>{
+  loading();
+  get(ref(db,'meta/announcement')).then(s=>{
+    const a=s.exists()?s.val():{};
+    $('mainContent').innerHTML = pageHead('Announcement','Banner shown at the top of the store')
+      + `<div class="card"><div class="card-title"><i class="fas fa-bullhorn"></i> Banner</div>
+        <div class="flex between"><span>Show banner</span><label class="switch"><input type="checkbox" id="an_active" ${a.active?'checked':''}><span class="slider"></span></label></div>
+        <div class="form-field mt"><label>Message</label><textarea id="an_msg" style="min-height:90px">${esc(a.message||'')}</textarea></div>
+        <div class="form-field mt"><label>Type</label><select id="an_type">
+          <option value="info">Info (blue)</option><option value="warn-banner">Warning (amber)</option>
+          <option value="danger-banner">Danger (red)</option><option value="success-banner">Success (green)</option></select></div>
+        <button class="btn btn-green mt" onclick="saveAnnouncement()"><i class="fas fa-check"></i> Save</button>
+      </div>`;
+    $('an_type').value=a.type||'info';
+  });
+};
+window.saveAnnouncement = async ()=>{
+  const data={ active:$('an_active').checked, message:$('an_msg').value.trim(), type:$('an_type').value };
+  try{ await update(ref(db,'meta/announcement'),data); toast('Announcement saved','success'); }
+  catch(e){ toast(e.message,'error'); }
+};
+
+/* ---------- BRAND & OFFERS ---------- */
+pages.brand = ()=>{
+  loading();
+  Promise.all([get(ref(db,'meta/brand')),get(ref(db,'meta/offers')),get(ref(db,'meta/contact'))]).then(([b,o,c])=>{
+    const brand=b.exists()?b.val():{}; const off=o.exists()?o.val():{}; const con=c.exists()?c.val():{};
+    $('mainContent').innerHTML = pageHead('Brand & Offers','Store identity, contact & channel links')
+      + `<div class="card"><div class="card-title"><i class="fas fa-store"></i> Brand</div>
+        <div class="form-grid">
+          <div class="form-field"><label>Store Name</label><input id="br_name" value="${esc(brand.name||'Wholesale Provider')}"></div>
+          <div class="form-field"><label>Logo URL</label><input id="br_logo" value="${esc(brand.logoUrl||'')}"></div>
+        </div></div>
+      <div class="card"><div class="card-title"><i class="fab fa-telegram"></i> Contact & Channel</div>
+        <div class="form-grid">
+          <div class="form-field"><label>Contact Username / URL</label><input id="of_contact" value="${esc(off.contactUsername||'')}"></div>
+          <div class="form-field"><label>Updates Channel Link</label><input id="of_channel" value="${esc(off.channelLink||'')}"></div>
+          <div class="form-field full"><label>Social Telegram (meta/contact)</label><input id="co_tg" value="${esc(con.socialTelegram||'')}"></div>
+        </div></div>
+      <button class="btn btn-green" onclick="saveBrand()"><i class="fas fa-check"></i> Save Brand & Links</button>`;
+  });
+};
+window.saveBrand = async ()=>{
+  try{
+    await Promise.all([
+      update(ref(db,'meta/brand'),{ name:$('br_name').value.trim(), logoUrl:$('br_logo').value.trim() }),
+      update(ref(db,'meta/offers'),{ contactUsername:$('of_contact').value.trim(), channelLink:$('of_channel').value.trim() }),
+      update(ref(db,'meta/contact'),{ socialTelegram:$('co_tg').value.trim() }),
+    ]);
+    toast('Brand & links saved','success');
+  }catch(e){ toast(e.message,'error'); }
+};
+
+/* ---------- LINK RULES ---------- */
+pages.linkrules = ()=>{
+  loading();
+  get(ref(db,'meta/linkMgmt')).then(s=>{
+    const rules=s.exists()?s.val():{};
+    const entries=Object.entries(rules);
+    const rows=entries.map(([k,v])=>`<tr><td class="mono small">${esc(k)}</td><td>${esc(v)}</td><td class="row-actions"><button class="mini red" onclick="delLinkRule('${k.replace(/'/g,"\\'")}')"><i class="fas fa-trash"></i></button></td></tr>`).join('');
+    $('mainContent').innerHTML = pageHead('Link Rules','Override the target-link label per "Category|SubCategory"')
+      + `<div class="card"><div class="card-title"><i class="fas fa-plus"></i> Add / Update Rule</div>
+        <div class="form-grid">
+          <div class="form-field"><label>Key (Category|SubCategory)</label><input id="lr_key" placeholder="Telegram|Members"></div>
+          <div class="form-field"><label>Link Label</label><input id="lr_val" placeholder="Channel Link"></div>
+        </div><button class="btn btn-green mt" onclick="saveLinkRule()"><i class="fas fa-check"></i> Save Rule</button></div>
+      <div class="card"><div class="card-title"><i class="fas fa-list"></i> Existing Rules</div>
+        <div class="table-wrap"><table><thead><tr><th>Key</th><th>Label</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="3"><div class="empty">No rules</div></td></tr>'}</tbody></table></div></div>`;
+  });
+};
+window.saveLinkRule = async ()=>{
+  const k=$('lr_key').value.trim(); const v=$('lr_val').value.trim();
+  if(!k||!v) return toast('Key and label required','warn');
+  try{ await update(ref(db,'meta/linkMgmt'),{[k]:v}); toast('Rule saved','success'); navigate('linkrules',true); }
+  catch(e){ toast(e.message,'error'); }
+};
+window.delLinkRule = async (k)=>{
+  try{ await update(ref(db,'meta/linkMgmt'),{[k]:null}); toast('Rule removed','success'); navigate('linkrules',true); }
+  catch(e){ toast(e.message,'error'); }
+};
+
+/* ---------- FREE BANS ---------- */
+pages.freebans = ()=>{
+  loading();
+  get(ref(db,'users')).then(s=>{
+    const users=listToArr(s);
+    Promise.all(users.map(u=>get(ref(db,`users/${u.id}/freeServiceBans`)).then(bs=>({uid:u.id,name:u.profile?.name||u.profile?.username||u.id,bans:bs.exists()?bs.val():{}}))))
+      .then(results=>{
+        const rows=[];
+        results.forEach(r=>{ Object.entries(r.bans||{}).forEach(([svc,info])=>{ rows.push({uid:r.uid,name:r.name,svc,info}); }); });
+        cache._freeBanRows=rows;
+        const draw=()=> rows.length? `<div class="table-wrap"><table><thead><tr><th>User</th><th>Service ID</th><th>Reason</th><th>Date</th><th></th></tr></thead><tbody>${rows.map(r=>`<tr>
+          <td class="small">${esc(r.name)}</td><td class="mono small">${esc(r.svc)}</td><td class="small">${esc(r.info?.reason||'—')}</td><td class="small">${fmtDate(r.info?.ts)}</td>
+          <td><button class="mini green" onclick="unban('${r.uid}','${r.svc}')"><i class="fas fa-user-check"></i> Unban</button></td></tr>`).join('')}</tbody></table></div>` : `<div class="empty"><i class="fas fa-user-slash"></i>No free-service bans</div>`;
+        $('mainContent').innerHTML = pageHead('Free Bans',rows.length+' active bans')+`<div id="banTable">${draw()}</div>`;
+      });
+  });
+};
+window.unban = async (uid,svc)=>{
+  try{ await update(ref(db,`users/${uid}/freeServiceBans`),{[svc]:null}); toast('User unbanned','success'); navigate('freebans',true); }
+  catch(e){ toast(e.message,'error'); }
+};
+
+/* expose navigate to inline handlers */
+window.navigate = navigate;
+window.closeModal = closeModal;
+
+/* initial paint guard */
+showLogin();
+</script>
+</body>
+</html>
